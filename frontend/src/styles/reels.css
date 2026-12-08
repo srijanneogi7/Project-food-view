@@ -147,9 +147,6 @@
 .reel-action:hover { background: color-mix(in srgb, #000 55%, transparent); }
 .reel-action:active { transform: translateY(1px); }
 .reel-action:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.reel-action--static { cursor: default; }
-.reel-action--static:hover { background: color-mix(in srgb, #000 35%, transparent); }
-
 .reel-action__count {
   color: #fff;
   text-align: center;
@@ -175,14 +172,6 @@
   padding: var(--space-6);
   color: #fff;
   text-align: center;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px; height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 /* Small phones */

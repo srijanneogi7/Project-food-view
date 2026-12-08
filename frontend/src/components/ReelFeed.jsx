@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookmarkIcon, CommentIcon, HeartIcon } from './icons'
+import CommentsSheet from './CommentsSheet'
 
 // Reusable feed for vertical reels
 // Props:
@@ -12,6 +13,16 @@ import { BookmarkIcon, CommentIcon, HeartIcon } from './icons'
 const ReelFeed = ({ items = [], onLike, onSave, emptyMessage = 'No videos yet.', emptyAction = null }) => {
   const videoRefs = useRef(new Map())
   const [ muted, setMuted ] = useState(true)
+  const [ commentsFor, setCommentsFor ] = useState(null)
+  const [ commentCounts, setCommentCounts ] = useState({})
+
+  const closeComments = useCallback(() => setCommentsFor(null), [])
+  const updateCommentCount = useCallback((foodId, count) => {
+    setCommentCounts((prev) => ({ ...prev, [ foodId ]: count }))
+  }, [])
+
+  const commentCount = (item) =>
+    commentCounts[ item._id ] ?? item.commentsCount ?? (Array.isArray(item.comments) ? item.comments.length : 0)
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -92,14 +103,11 @@ const ReelFeed = ({ items = [], onLike, onSave, emptyMessage = 'No videos yet.',
                   </div>
                 )}
 
-                <div className="reel-action-group" title="Comments">
-                  <span className="reel-action reel-action--static" aria-hidden="true">
+                <div className="reel-action-group">
+                  <button className="reel-action" onClick={() => setCommentsFor(item)} aria-label="Comments">
                     <CommentIcon />
-                  </span>
-                  <div className="reel-action__count">
-                    <span className="visually-hidden">Comments: </span>
-                    {item.commentsCount ?? (Array.isArray(item.comments) ? item.comments.length : 0)}
-                  </div>
+                  </button>
+                  <div className="reel-action__count">{commentCount(item)}</div>
                 </div>
 
                 <div className="reel-action-group">
@@ -133,6 +141,10 @@ const ReelFeed = ({ items = [], onLike, onSave, emptyMessage = 'No videos yet.',
           </section>
         ))}
       </div>
+
+      {commentsFor && (
+        <CommentsSheet food={commentsFor} onClose={closeComments} onCountChange={updateCommentCount} />
+      )}
     </div>
   )
 }

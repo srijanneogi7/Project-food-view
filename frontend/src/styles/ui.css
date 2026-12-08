@@ -56,6 +56,14 @@
   .page-shell { padding-bottom: 0; }
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* Inline alert used by forms */
 .form-alert {
   padding: 10px 12px;
