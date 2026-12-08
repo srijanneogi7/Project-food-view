@@ -1,8 +1,8 @@
-@import './theme.css';
+@import './ui.css';
 
 /* Container */
 .create-food-page {
-  min-height: 100dvh;
+  flex: 1;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -150,7 +150,15 @@
 }
 
 /* Actions */
-.form-actions { display: flex; gap: var(--space-3); }
+.form-actions { display: flex; justify-content: flex-end; gap: var(--space-3); }
+
+@media (max-width: 480px) {
+  .create-food-page { padding: var(--space-4) var(--space-3); }
+  .create-food-card { padding: var(--space-5) var(--space-4); }
+  .form-actions { flex-direction: column-reverse; }
+  .form-actions .btn-primary,
+  .form-actions .btn-ghost { width: 100%; }
+}
 
 .btn-primary {
   background: var(--color-accent);

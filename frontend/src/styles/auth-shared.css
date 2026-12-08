@@ -1,5 +1,5 @@
 /* Shared Auth Form Styles */
-@import './theme.css';
+@import './ui.css';
 
 .auth-page-wrapper {
   min-height: 100dvh;
@@ -31,6 +31,7 @@
 }
 
 .auth-card header { text-align: center; }
+.auth-card > .back-link { align-self: flex-start; margin-bottom: calc(var(--space-2) * -1); }
 
 .auth-title {
   font-size: 1.45rem;
@@ -98,6 +99,7 @@ button.auth-submit {
 }
 
 button.auth-submit:hover { background: var(--color-accent-hover); }
+button.auth-submit:disabled { opacity: .7; cursor: wait; }
 button.auth-submit:active { transform: translateY(1px); }
 button.auth-submit:focus-visible { outline: 2px solid var(--color-accent-hover); outline-offset: 2px; }
 
@@ -116,6 +118,7 @@ button.auth-submit:focus-visible { outline: 2px solid var(--color-accent-hover);
 
 /* Responsive */
 @media (max-width: 480px) {
+  .auth-page-wrapper { padding: var(--space-4) var(--space-3); align-items: flex-start; }
   .auth-card { padding: var(--space-5) var(--space-5) var(--space-4); }
   .two-col { flex-direction: column; }
 }

@@ -17,9 +17,9 @@ router.post('/',
     foodController.createFood)
 
 
-/* GET /api/food/ [protected] */
+/* GET /api/food/ [protected: user or food partner] */
 router.get("/",
-    authMiddleware.authUserMiddleware,
+    authMiddleware.authAnyMiddleware,
     foodController.getFoodItems)
 
 

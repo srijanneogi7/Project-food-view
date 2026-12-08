@@ -3,6 +3,9 @@ const authController = require("../controllers/auth.controller")
 
 const router = express.Router();
 
+// current session (user or food partner)
+router.get('/me', authController.getMe)
+
 // user auth APIs
 router.post('/user/register', authController.registerUser)
 router.post('/user/login', authController.loginUser)

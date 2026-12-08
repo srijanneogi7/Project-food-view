@@ -3,14 +3,42 @@ const storageService = require('../services/storage.service');
 const likeModel = require("../models/likes.model")
 const saveModel = require("../models/save.model")
 const { v4: uuid } = require("uuid")
+const mongoose = require("mongoose")
 
+
+/* returns the food document, or sends 400/404 and returns null */
+async function findFoodOrReject(req, res) {
+    const { foodId } = req.body ?? {};
+
+    if (!mongoose.isValidObjectId(foodId)) {
+        res.status(400).json({ message: "A valid foodId is required" })
+        return null
+    }
+
+    const food = await foodModel.findById(foodId)
+    if (!food) {
+        res.status(404).json({ message: "Food not found" })
+        return null
+    }
+
+    return food
+}
 
 async function createFood(req, res) {
+    const { name, description } = req.body ?? {};
+
+    if (!req.file) {
+        return res.status(400).json({ message: "Please attach a video file" })
+    }
+    if (!name || !name.trim()) {
+        return res.status(400).json({ message: "Food name is required" })
+    }
+
     const fileUploadResult = await storageService.uploadFile(req.file.buffer, uuid())
 
     const foodItem = await foodModel.create({
-        name: req.body.name,
-        description: req.body.description,
+        name: name.trim(),
+        description,
         video: fileUploadResult.url,
         foodPartner: req.foodPartner._id
     })
@@ -32,7 +60,9 @@ async function getFoodItems(req, res) {
 
 
 async function likeFood(req, res) {
-    const { foodId } = req.body;
+    const food = await findFoodOrReject(req, res)
+    if (!food) return
+    const foodId = food._id;
     const user = req.user;
 
     const isAlreadyLiked = await likeModel.findOne({
@@ -73,7 +103,9 @@ async function likeFood(req, res) {
 
 async function saveFood(req, res) {
 
-    const { foodId } = req.body;
+    const food = await findFoodOrReject(req, res)
+    if (!food) return
+    const foodId = food._id;
     const user = req.user;
 
     const isAlreadySaved = await saveModel.findOne({
@@ -118,13 +150,9 @@ async function getSaveFood(req, res) {
 
     const savedFoods = await saveModel.find({ user: user._id }).populate('food');
 
-    if (!savedFoods || savedFoods.length === 0) {
-        return res.status(404).json({ message: "No saved foods found" });
-    }
-
     res.status(200).json({
         message: "Saved foods retrieved successfully",
-        savedFoods
+        savedFoods: savedFoods.filter((item) => item.food)
     });
 
 }

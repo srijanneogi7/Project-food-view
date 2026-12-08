@@ -2,10 +2,17 @@ const userModel = require("../models/user.model")
 const foodPartnerModel = require("../models/foodpartner.model")
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { verifyToken } = require('../middlewares/auth.middleware');
 
 async function registerUser(req, res) {
 
-    const { fullName, email, password } = req.body;
+    const { fullName, email, password } = req.body ?? {};
+
+    if (!fullName || !email || !password) {
+        return res.status(400).json({
+            message: "Full name, email and password are required"
+        })
+    }
 
     const isUserAlreadyExists = await userModel.findOne({
         email
@@ -44,7 +51,13 @@ async function registerUser(req, res) {
 
 async function loginUser(req, res) {
 
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
+
+    if (!email || !password) {
+        return res.status(400).json({
+            message: "Email and password are required"
+        })
+    }
 
     const user = await userModel.findOne({
         email
@@ -90,7 +103,13 @@ function logoutUser(req, res) {
 
 async function registerFoodPartner(req, res) {
 
-    const { name, email, password, phone, address, contactName } = req.body;
+    const { name, email, password, phone, address, contactName } = req.body ?? {};
+
+    if (!name || !email || !password || !phone || !address || !contactName) {
+        return res.status(400).json({
+            message: "All fields are required"
+        })
+    }
 
     const isAccountAlreadyExists = await foodPartnerModel.findOne({
         email
@@ -135,7 +154,13 @@ async function registerFoodPartner(req, res) {
 
 async function loginFoodPartner(req, res) {
 
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
+
+    if (!email || !password) {
+        return res.status(400).json({
+            message: "Email and password are required"
+        })
+    }
 
     const foodPartner = await foodPartnerModel.findOne({
         email
@@ -178,7 +203,29 @@ function logoutFoodPartner(req, res) {
     });
 }
 
+async function getMe(req, res) {
+
+    const decoded = verifyToken(req)
+    if (!decoded) {
+        return res.status(401).json({ message: "Not logged in" })
+    }
+
+    const user = await userModel.findById(decoded.id).select('-password')
+    if (user) {
+        return res.status(200).json({ role: "user", account: user })
+    }
+
+    const foodPartner = await foodPartnerModel.findById(decoded.id).select('-password')
+    if (foodPartner) {
+        return res.status(200).json({ role: "food-partner", account: foodPartner })
+    }
+
+    res.clearCookie("token");
+    res.status(401).json({ message: "Not logged in" })
+}
+
 module.exports = {
+    getMe,
     registerUser,
     loginUser,
     logoutUser,

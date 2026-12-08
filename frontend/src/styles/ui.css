@@ -1,0 +1,92 @@
+@import './theme.css';
+
+:root {
+  --top-bar-h: 56px;
+  --bottom-nav-h: 60px;
+}
+
+/* Buttons shared across pages */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transition-base), color var(--transition-base), border-color var(--transition-base), transform var(--transition-base);
+}
+
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+
+.btn--primary,
+.btn--primary:hover,
+.btn--primary:focus-visible { background: var(--color-accent); color: #fff; }
+.btn--primary:hover { background: var(--color-accent-hover); }
+
+.btn--ghost { background: transparent; color: var(--color-text); border-color: var(--color-border); }
+.btn--ghost:hover { background: var(--color-surface-alt); color: var(--color-text); }
+
+.btn--light { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.35); }
+.btn--light:hover { background: rgba(255,255,255,.24); color: #fff; }
+
+.btn--block { width: 100%; }
+.btn--lg { min-height: 46px; padding: 12px 20px; font-size: 1rem; }
+
+/* Generic page shell for non-feed pages (top bar + content + bottom nav) */
+.page-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+  .page-shell { padding-bottom: 0; }
+}
+
+/* Inline alert used by forms */
+.form-alert {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: .85rem;
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  color: var(--color-danger);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+.back-link:hover { color: var(--color-text); }
+
+/* Centered message used for loading / empty / sign-in prompts */
+.notice {
+  margin: auto;
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-8) var(--space-6);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+.notice h2 { font-size: 1.25rem; }
+.notice p { color: var(--color-text-secondary); font-size: .95rem; }
+.notice__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
