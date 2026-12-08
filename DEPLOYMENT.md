@@ -20,7 +20,7 @@ Because the site and the API share one domain, you don't need any CORS or cross-
 1. [What you need before starting](#1-what-you-need-before-starting)
 2. [Project files that make deployment work](#2-project-files-that-make-deployment-work)
 3. [Set up MongoDB Atlas (database)](#3-set-up-mongodb-atlas-database)
-4. [Get your ImageKit keys (video storage)](#4-get-your-imagekit-keys-video-storage)
+4. [Get your ImageKit keys (video storage)](#4-get-your-imagekit-keys-video-storage), including [how videos load](#41-how-videos-load-in-the-deployed-app)
 5. [Test the production build locally (optional but recommended)](#5-test-the-production-build-locally-optional-but-recommended)
 6. [Push the code to GitHub](#6-push-the-code-to-github)
 7. [Create a Render account and connect GitHub](#7-create-a-render-account-and-connect-github)
@@ -192,6 +192,12 @@ Render's free plan has no fixed outgoing IP address, so Atlas has to accept conn
 
 > If you skip this step, the deploy can look successful while every login and signup fails. The logs will show something like `MongoDB connection error: ... Could not connect to any servers in your MongoDB Atlas cluster`.
 
+### 3.7 No collections to create
+
+You don't need to create any collections or tables. The first time data is written, the app's Mongoose models create the `foodview` database and these collections automatically: `users`, `foodpartners`, `foods`, `likes`, and `saves`.
+
+The project doesn't include a `backend/.env`, so there's no existing database to reuse. A new Atlas database starts empty, which means the feed shows "No videos available." until a food partner uploads a video (see [section 4.1](#41-how-videos-load-in-the-deployed-app)).
+
 ---
 
 ## 4. Get your ImageKit keys (video storage)
@@ -210,6 +216,20 @@ Food partners upload videos through `/create-food`, and the backend stores them 
 | `IMAGEKIT_URL_ENDPOINT` | URL-endpoint | `https://ik.imagekit.io/foodview` |
 
 > The private key can upload and delete files in your account. Never commit it to git or paste it into frontend code.
+
+### 4.1 How videos load in the deployed app
+
+Videos aren't served from the repository or from Render, so you don't need to move any video files.
+
+1. A food partner uploads a video on `/create-food`.
+2. The backend sends the file to ImageKit and saves the returned ImageKit URL, for example `https://ik.imagekit.io/foodview/3f2a9c1e-....mp4`, in the `foods` collection.
+3. The feed (`/`), saved (`/saved`), and partner profile (`/food-partner/:id`) pages put that URL into a `<video>` tag. The browser streams the video directly from ImageKit.
+
+What this means for you:
+
+- **The `vdeos/` folder in the repo isn't used by the app.** It holds sample clips only. Moving it into `frontend/public/` wouldn't make the clips appear, because the feed only shows videos stored in the database. It would also add about 39 MB to every deploy.
+- **To fill a new deployment with content,** log in as a food partner on the live site and upload the clips from `vdeos/` one at a time through `/create-food`.
+- **Existing videos carry over only if** Render uses the same MongoDB database and ImageKit account that the videos were uploaded with.
 
 ---
 
