@@ -511,7 +511,12 @@ Replace `food-view.onrender.com` with your real URL, which is shown at the top o
 
 Auto-deploy is on, so every push to `main` redeploys the site automatically.
 
-1. Make your code changes.
+1. Make your code changes, then run the backend tests. They need no database or internet connection:
+
+   ```powershell
+   npm test --prefix backend
+   ```
+
 2. Commit and push:
 
    ```powershell
@@ -525,6 +530,8 @@ Auto-deploy is on, so every push to `main` redeploys the site automatically.
 To redeploy by hand (for example, after changing an environment variable), go to the service, click **Manual Deploy**, then choose **Deploy latest commit**. If you suspect a stale cache, choose **Clear build cache & deploy**.
 
 To roll back, go to **Events**, find an earlier successful deploy, and click **Rollback**.
+
+> **One-time check after deploying the like/save index update:** in Atlas, open **Browse Collections → likes → Indexes**, and do the same for `saves`. Each should list a unique index named `user_1_food_1`. If it's missing, the logs will show an `E11000 duplicate key` error from the index build. That means old duplicate likes or saves exist. Delete the extra documents, then restart the service so the index is built.
 
 ---
 
@@ -598,7 +605,17 @@ Make sure you're using the `onrender.com` URL (or your custom domain) for both t
 
 - Check that all three `IMAGEKIT_*` variables are set and have no extra spaces.
 - `IMAGEKIT_URL_ENDPOINT` must be the full URL, for example `https://ik.imagekit.io/foodview`.
+- Only MP4, WebM, and MOV files up to **50 MB** are accepted. Bigger files get `413 Video is too large`, and other types get a `400`.
+- Each IP can upload 20 videos per hour. After that, uploads return `429` until the hour is up.
 - Large videos can take a long time to upload on the free plan, so try a small `.mp4` (under 10 MB) first.
+
+### Login or signup says "Too many login attempts"
+
+Each IP gets 20 login and signup attempts per 15 minutes, shared across both account types. Wait for the time in the message, or redeploy or restart the service, which resets the counters.
+
+### Signup says the password is too weak
+
+Passwords need at least 8 characters, including a letter and a number.
 
 ### Refreshing a page like `/saved` shows "Not Found"
 

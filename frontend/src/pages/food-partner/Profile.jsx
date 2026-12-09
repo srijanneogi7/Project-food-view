@@ -5,6 +5,7 @@ import axios from 'axios'
 import TopBar from '../../components/TopBar'
 import BottomNav from '../../components/BottomNav'
 import SignInPrompt from '../../components/SignInPrompt'
+import EditDishDialog from '../../components/EditDishDialog'
 import { ArrowLeftIcon, HeartIcon, PlusIcon } from '../../components/icons'
 import { getErrorMessage, useAuth } from '../../context/AuthContext'
 
@@ -19,6 +20,9 @@ const Profile = () => {
     const [ videos, setVideos ] = useState([])
     const [ loading, setLoading ] = useState(true)
     const [ error, setError ] = useState('')
+    const [ editing, setEditing ] = useState(null)
+    const [ deletingId, setDeletingId ] = useState(null)
+    const [ actionError, setActionError ] = useState('')
 
     useEffect(() => {
         if (!isLoggedIn) return
@@ -51,6 +55,25 @@ const Profile = () => {
     const playPreview = (e) => e.currentTarget.play().catch(() => {})
     const stopPreview = (e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0 }
     const onlyMouse = (handler) => (e) => { if (e.pointerType === 'mouse') handler(e) }
+
+    const deleteDish = async (dish) => {
+        if (!window.confirm(`Delete "${dish.name}"? Its likes, saves, and comments will be removed too.`)) return
+        setDeletingId(dish._id)
+        setActionError('')
+        try {
+            await axios.delete(`/api/food/${dish._id}`, { withCredentials: true })
+            setVideos((prev) => prev.filter((v) => v._id !== dish._id))
+        } catch (err) {
+            setActionError(getErrorMessage(err, 'Could not delete that dish.'))
+        } finally {
+            setDeletingId(null)
+        }
+    }
+
+    const onDishSaved = (updated) => {
+        setVideos((prev) => prev.map((v) => v._id === updated._id ? { ...v, name: updated.name, description: updated.description } : v))
+        setEditing(null)
+    }
 
     return (
         <div className="page-shell">
@@ -107,6 +130,8 @@ const Profile = () => {
                             </div>
                         </section>
 
+                        {actionError && <p className="form-alert profile-action-error" role="alert">{actionError}</p>}
+
                         {videos.length === 0 ? (
                             <div className="notice">
                                 <h2>No videos yet</h2>
@@ -132,6 +157,22 @@ const Profile = () => {
                                             <span className="profile-grid-name">{v.name}</span>
                                             <span className="profile-grid-likes"><HeartIcon size={14} /> {v.likeCount ?? 0}</span>
                                         </figcaption>
+                                        {isOwnStore && (
+                                            <div className="profile-grid-tools">
+                                                <button type="button" className="profile-grid-tool" onClick={() => setEditing(v)} aria-label={`Edit ${v.name}`}>
+                                                    Edit
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="profile-grid-tool profile-grid-tool--danger"
+                                                    onClick={() => deleteDish(v)}
+                                                    disabled={deletingId === v._id}
+                                                    aria-label={`Delete ${v.name}`}
+                                                >
+                                                    {deletingId === v._id ? '…' : 'Delete'}
+                                                </button>
+                                            </div>
+                                        )}
                                     </figure>
                                 ))}
                             </section>
@@ -139,6 +180,7 @@ const Profile = () => {
                     </>
                 )}
             </main>
+            {editing && <EditDishDialog dish={editing} onClose={() => setEditing(null)} onSaved={onDishSaved} />}
             <BottomNav />
         </div>
     )

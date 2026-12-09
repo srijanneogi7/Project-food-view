@@ -21,7 +21,7 @@ export const AuthProvider = ({ children }) => {
   const logout = useCallback(async () => {
     const path = session.role === 'food-partner' ? '/api/auth/food-partner/logout' : '/api/auth/user/logout'
     try {
-      await axios.get(path, { withCredentials: true })
+      await axios.post(path, null, { withCredentials: true })
     } finally {
       setSession({ role: null, account: null })
     }
@@ -48,3 +48,11 @@ export const useAuth = () => useContext(AuthContext)
 // eslint-disable-next-line react-refresh/only-export-components
 export const getErrorMessage = (error, fallback = 'Something went wrong. Please try again.') =>
   error?.response?.data?.message || fallback
+
+// Mirrors the backend rule in backend/src/utils/session.js
+// eslint-disable-next-line react-refresh/only-export-components
+export const passwordProblem = (password) => {
+  if (password.length < 8) return 'Password must be at least 8 characters'
+  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return 'Password must include at least one letter and one number'
+  return null
+}

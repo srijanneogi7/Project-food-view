@@ -146,6 +146,8 @@
 
 .reel-action:hover { background: color-mix(in srgb, #000 55%, transparent); }
 .reel-action:active { transform: translateY(1px); }
+.reel-action.is-liked { color: #f43f5e; }
+.reel-action.is-saved { color: #facc15; }
 .reel-action:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .reel-action__count {
   color: #fff;

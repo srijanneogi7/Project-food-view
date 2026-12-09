@@ -12,9 +12,14 @@ async function uploadFile(file, fileName) {
         fileName: fileName, // required
     })
 
-    return result; // Return the URL of the uploaded file
+    return result; // { url, fileId, ... }
+}
+
+async function deleteFile(fileId) {
+    return imagekit.deleteFile(fileId);
 }
 
 module.exports = {
-    uploadFile
+    uploadFile,
+    deleteFile
 }

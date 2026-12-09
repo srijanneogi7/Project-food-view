@@ -5,13 +5,19 @@ import CommentsSheet from './CommentsSheet'
 
 // Reusable feed for vertical reels
 // Props:
-// - items: Array of video items { _id, name, video, description, likeCount, savesCount, commentsCount, comments, foodPartner }
+// - items: Array of video items { _id, name, video, description, likeCount, savesCount, commentsCount, isLiked, isSaved, foodPartner }
 // - onLike: (item) => void | Promise<void>   (like button hidden when omitted)
 // - onSave: (item) => void | Promise<void>   (save button hidden when omitted)
+// - onEndReached: () => void   called when the viewer gets close to the last item
+// - hasMore: boolean           whether onEndReached can load anything
 // - emptyMessage: string
 // - emptyAction: optional node rendered under the empty message
-const ReelFeed = ({ items = [], onLike, onSave, emptyMessage = 'No videos yet.', emptyAction = null }) => {
+const PREFETCH_DISTANCE = 2
+
+const ReelFeed = ({ items = [], onLike, onSave, onEndReached, hasMore = false, emptyMessage = 'No videos yet.', emptyAction = null }) => {
   const videoRefs = useRef(new Map())
+  const endRef = useRef({ onEndReached, hasMore, count: items.length })
+  endRef.current = { onEndReached, hasMore, count: items.length }
   const [ muted, setMuted ] = useState(true)
   const [ commentsFor, setCommentsFor ] = useState(null)
   const [ commentCounts, setCommentCounts ] = useState({})
@@ -32,6 +38,8 @@ const ReelFeed = ({ items = [], onLike, onSave, emptyMessage = 'No videos yet.',
           if (!(video instanceof HTMLVideoElement)) return
           if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
             video.play().catch(() => { /* ignore autoplay errors */ })
+            const { onEndReached: loadMore, hasMore: more, count } = endRef.current
+            if (loadMore && more && Number(video.dataset.index) >= count - PREFETCH_DISTANCE) loadMore()
           } else {
             video.pause()
           }
@@ -69,10 +77,11 @@ const ReelFeed = ({ items = [], onLike, onSave, emptyMessage = 'No videos yet.',
           </div>
         )}
 
-        {items.map((item) => (
+        {items.map((item, index) => (
           <section key={item._id} className="reel" role="listitem">
             <video
               ref={setVideoRef(item._id)}
+              data-index={index}
               className="reel-video"
               src={item.video}
               muted
@@ -87,8 +96,13 @@ const ReelFeed = ({ items = [], onLike, onSave, emptyMessage = 'No videos yet.',
               <div className="reel-actions">
                 {onLike && (
                   <div className="reel-action-group">
-                    <button onClick={() => onLike(item)} className="reel-action" aria-label="Like">
-                      <HeartIcon />
+                    <button
+                      onClick={() => onLike(item)}
+                      className={`reel-action ${item.isLiked ? 'is-liked' : ''}`}
+                      aria-label={item.isLiked ? 'Unlike' : 'Like'}
+                      aria-pressed={Boolean(item.isLiked)}
+                    >
+                      <HeartIcon fill={item.isLiked ? 'currentColor' : 'none'} />
                     </button>
                     <div className="reel-action__count">{item.likeCount ?? item.likesCount ?? item.likes ?? 0}</div>
                   </div>
@@ -96,8 +110,13 @@ const ReelFeed = ({ items = [], onLike, onSave, emptyMessage = 'No videos yet.',
 
                 {onSave && (
                   <div className="reel-action-group">
-                    <button className="reel-action" onClick={() => onSave(item)} aria-label="Save">
-                      <BookmarkIcon />
+                    <button
+                      className={`reel-action ${item.isSaved ? 'is-saved' : ''}`}
+                      onClick={() => onSave(item)}
+                      aria-label={item.isSaved ? 'Remove from saved' : 'Save'}
+                      aria-pressed={Boolean(item.isSaved)}
+                    >
+                      <BookmarkIcon fill={item.isSaved ? 'currentColor' : 'none'} />
                     </button>
                     <div className="reel-action__count">{item.savesCount ?? item.bookmarks ?? item.saves ?? 0}</div>
                   </div>

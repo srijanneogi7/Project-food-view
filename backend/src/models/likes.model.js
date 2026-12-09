@@ -16,5 +16,8 @@ const likeSchema = new mongoose.Schema({
     timestamps: true
 })
 
+// one like per user per dish; also serves "has this user liked these dishes?" lookups
+likeSchema.index({ user: 1, food: 1 }, { unique: true })
+
 const Like = mongoose.model('like', likeSchema);
 module.exports = Like;

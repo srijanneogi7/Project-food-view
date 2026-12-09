@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../components/AuthLayout';
-import { getErrorMessage, useAuth } from '../../context/AuthContext';
+import { getErrorMessage, passwordProblem, useAuth } from '../../context/AuthContext';
 
 const FoodPartnerRegister = () => {
 
@@ -23,6 +23,11 @@ const FoodPartnerRegister = () => {
 
     if (!businessName || !contactName || !phone || !email || !password || !address) {
       setError('Please fill in every field.');
+      return;
+    }
+    const weakPassword = passwordProblem(password);
+    if (weakPassword) {
+      setError(weakPassword);
       return;
     }
 
@@ -73,7 +78,8 @@ const FoodPartnerRegister = () => {
         </div>
         <div className="field-group">
           <label htmlFor="password">Password</label>
-          <input id="password" name="password" type="password" placeholder="Create password" autoComplete="new-password" />
+          <input id="password" name="password" type="password" placeholder="Create password" autoComplete="new-password" minLength={8} />
+          <p className="small-note">At least 8 characters, with a letter and a number.</p>
         </div>
         <div className="field-group">
           <label htmlFor="address">Address</label>

@@ -7,6 +7,15 @@ import BottomNav from '../../components/BottomNav';
 import SignInPrompt from '../../components/SignInPrompt';
 import { getErrorMessage, useAuth } from '../../context/AuthContext';
 
+const MAX_VIDEO_MB = 50;
+const ALLOWED_VIDEO_TYPES = [ 'video/mp4', 'video/webm', 'video/quicktime' ];
+
+const videoFileProblem = (file) => {
+    if (!ALLOWED_VIDEO_TYPES.includes(file.type)) return 'Please choose an MP4, WebM, or MOV video.';
+    if (file.size > MAX_VIDEO_MB * 1024 * 1024) return `That video is too large. The limit is ${MAX_VIDEO_MB} MB.`;
+    return '';
+};
+
 const CreateFood = () => {
     const { loading: authLoading, isFoodPartner, account } = useAuth();
     const [ submitting, setSubmitting ] = useState(false);
@@ -30,22 +39,24 @@ const CreateFood = () => {
         return () => URL.revokeObjectURL(url);
     }, [ videoFile ]);
 
+    const pickFile = (file) => {
+        const problem = videoFileProblem(file);
+        if (problem) { setFileError(problem); return; }
+        setFileError('');
+        setVideoFile(file);
+    };
+
     const onFileChange = (e) => {
         const file = e.target.files && e.target.files[ 0 ];
         if (!file) { setVideoFile(null); setFileError(''); return; }
-        if (!file.type.startsWith('video/')) { setFileError('Please select a valid video file.'); return; }
-        setFileError('');
-        setVideoFile(file);
+        pickFile(file);
     };
 
     const onDrop = (e) => {
         e.preventDefault();
         e.stopPropagation();
         const file = e.dataTransfer?.files?.[ 0 ];
-        if (!file) { return; }
-        if (!file.type.startsWith('video/')) { setFileError('Please drop a valid video file.'); return; }
-        setFileError('');
-        setVideoFile(file);
+        if (file) pickFile(file);
     };
 
     const onDragOver = (e) => {
@@ -61,7 +72,7 @@ const CreateFood = () => {
 
         formData.append('name', name);
         formData.append('description', description);
-        formData.append("mama", videoFile);
+        formData.append("video", videoFile);
 
         setSubmitting(true);
         setSubmitError('');
@@ -109,7 +120,7 @@ const CreateFood = () => {
                                 ref={fileInputRef}
                                 className="file-input-hidden"
                                 type="file"
-                                accept="video/*"
+                                accept="video/mp4,video/webm,video/quicktime"
                                 onChange={onFileChange}
                             />
 
@@ -130,7 +141,7 @@ const CreateFood = () => {
                                     <div className="file-dropzone-text">
                                         <strong>Tap to upload</strong> or drag and drop
                                     </div>
-                                    <div className="file-hint">MP4, WebM, MOV • Up to ~100MB</div>
+                                    <div className="file-hint">MP4, WebM, MOV • Up to {MAX_VIDEO_MB} MB</div>
                                 </div>
                             </div>
 

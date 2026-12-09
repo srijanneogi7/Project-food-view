@@ -134,6 +134,73 @@
 .profile-grid-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .profile-grid-likes { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
 
+/* Owner controls on each dish */
+.profile-grid-tools {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 4px;
+}
+
+.profile-grid-tool {
+  border: none;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(0,0,0,.6);
+  cursor: pointer;
+}
+.profile-grid-tool:hover { background: rgba(0,0,0,.8); }
+.profile-grid-tool--danger { background: rgba(220,38,38,.85); }
+.profile-grid-tool--danger:hover { background: rgb(185,28,28); }
+.profile-grid-tool:disabled { opacity: .6; cursor: wait; }
+
+.profile-action-error { margin: 0; }
+
+/* Edit dish dialog */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgba(0,0,0,.55);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 440px;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.dialog-title { font-size: 1.15rem; font-weight: 800; margin-bottom: var(--space-2); }
+.dialog-label { font-size: .85rem; font-weight: 600; }
+
+.dialog-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font: inherit;
+  resize: vertical;
+}
+.dialog-input:focus { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+
+.dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
+
 /* Tablets and up */
 @media (min-width: 640px) {
   .profile-page { padding: var(--space-6); gap: var(--space-6); }

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../components/AuthLayout';
-import { getErrorMessage, useAuth } from '../../context/AuthContext';
+import { getErrorMessage, passwordProblem, useAuth } from '../../context/AuthContext';
 
 const UserRegister = () => {
 
@@ -21,6 +21,11 @@ const UserRegister = () => {
 
         if (!firstName || !email || !password) {
             setError('Please fill in your name, email, and password.');
+            return;
+        }
+        const weakPassword = passwordProblem(password);
+        if (weakPassword) {
+            setError(weakPassword);
             return;
         }
 
@@ -67,7 +72,8 @@ const UserRegister = () => {
                 </div>
                 <div className="field-group">
                     <label htmlFor="password">Password</label>
-                    <input id="password" name="password" type="password" placeholder="••••••••" autoComplete="new-password" />
+                    <input id="password" name="password" type="password" placeholder="••••••••" autoComplete="new-password" minLength={8} />
+                    <p className="small-note">At least 8 characters, with a letter and a number.</p>
                 </div>
                 <button className="auth-submit" type="submit" disabled={submitting}>
                     {submitting ? 'Creating account…' : 'Sign Up'}

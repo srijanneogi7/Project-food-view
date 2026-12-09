@@ -11,11 +11,12 @@ async function getFoodPartnerById(req, res) {
     }
 
     const foodPartner = await foodPartnerModel.findById(foodPartnerId).select('-password')
-    const foodItemsByFoodPartner = await foodModel.find({ foodPartner: foodPartnerId })
 
     if (!foodPartner) {
         return res.status(404).json({ message: "Food partner not found" });
     }
+
+    const foodItemsByFoodPartner = await foodModel.find({ foodPartner: foodPartnerId }).sort({ _id: -1 })
 
     res.status(200).json({
         message: "Food partner retrieved successfully",

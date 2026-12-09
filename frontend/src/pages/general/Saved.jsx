@@ -18,17 +18,7 @@ const Saved = () => {
         if (!isUser) return
         axios.get("/api/food/save", { withCredentials: true })
             .then(response => {
-                const savedFoods = response.data.savedFoods.map((item) => ({
-                    _id: item.food._id,
-                    name: item.food.name,
-                    video: item.food.video,
-                    description: item.food.description,
-                    likeCount: item.food.likeCount,
-                    savesCount: item.food.savesCount,
-                    commentsCount: item.food.commentsCount,
-                    foodPartner: item.food.foodPartner,
-                }))
-                setVideos(savedFoods)
+                setVideos(response.data.savedFoods.map((item) => item.food))
             })
             .catch((err) => setError(getErrorMessage(err, 'Could not load saved videos.')))
             .finally(() => setLoading(false))
@@ -37,8 +27,8 @@ const Saved = () => {
     const likeVideo = async (item) => {
         try {
             const response = await axios.post("/api/food/like", { foodId: item._id }, { withCredentials: true })
-            const delta = response.data.like ? 1 : -1
-            setVideos((prev) => prev.map((v) => v._id === item._id ? { ...v, likeCount: (v.likeCount ?? 0) + delta } : v))
+            const { liked, likeCount } = response.data
+            setVideos((prev) => prev.map((v) => v._id === item._id ? { ...v, isLiked: liked, likeCount } : v))
         } catch {
             // noop
         }
@@ -46,8 +36,8 @@ const Saved = () => {
 
     const removeSaved = async (item) => {
         try {
-            await axios.post("/api/food/save", { foodId: item._id }, { withCredentials: true })
-            setVideos((prev) => prev.filter((v) => v._id !== item._id))
+            const response = await axios.post("/api/food/save", { foodId: item._id }, { withCredentials: true })
+            if (!response.data.saved) setVideos((prev) => prev.filter((v) => v._id !== item._id))
         } catch {
             // noop
         }
