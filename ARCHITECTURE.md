@@ -2,7 +2,7 @@
 
 This document explains how Food View is built, from the big picture down to individual files and functions. It's written for someone joining the project who wants to understand how a request moves through the system, where each piece of logic lives, and why it's structured the way it is.
 
-For deployment steps, see [`DEPLOYMENT.md`](./DEPLOYMENT.md).
+For deployment steps, see [`DEPLOYMENT.md`](./DEPLOYMENT.md). For a tour of the app's features from a user's point of view, see [`FEATURES.md`](./FEATURES.md).
 
 ---
 
@@ -126,6 +126,7 @@ Project-food-view/
 ├── render.yaml               # Render Blueprint (service, region, env vars)
 ├── DEPLOYMENT.md             # How to deploy
 ├── ARCHITECTURE.md           # This document
+├── FEATURES.md               # What the app does, per role
 ├── .gitignore                # Ignores .env, node_modules, dist
 │
 ├── backend/
